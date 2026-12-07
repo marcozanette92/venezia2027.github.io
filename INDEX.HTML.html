@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <title>Road to Venezia 2027 | Marathon Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        venice: {
+                            red: '#9e1b32',
+                            gold: '#d4af37',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hide scrollbars on horizontal filter bar while keeping scroll functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #090d16;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rose-600 selection:text-white pb-24">
+
+    <!-- Top Sticky Header & Dashboard -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-xl">
+        <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+            <!-- Brand Row -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <!-- Custom Venetian Lion / Marathon Badge SVG -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-700 via-red-800 to-amber-600 flex items-center justify-center shadow-lg border border-amber-400/30 shrink-0">
+                        <svg class="w-6 h-6 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Road to Venezia 2027</h1>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">42,195 km</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Gara: <span class="text-slate-200 font-medium">24 Ott 2027</span> • Target: <span class="text-amber-400 font-semibold">6:10 - 6:20/km</span></p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Install PWA Info & Backup) -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openModal('installModal')" title="Installa su Telefono" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition active:scale-95">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                    <button onclick="openModal('backupModal')" title="Backup Dati" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition active:scale-95">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats & Progress Bar Card -->
+            <div class="bg-slate-950/80 rounded-2xl p-3 border border-slate-800/90 mb-2.5">
+                <div class="flex items-end justify-between mb-1.5">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Chilometri Completati</span>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="statKmDone" class="text-xl sm:text-2xl font-extrabold text-white">0</span>
+                            <span class="text-xs text-slate-400 font-medium">/ <span id="statKmTotal">1321.3</span> km</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 text-right">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold block">Fatti</span>
+                            <span id="statDoneCount" class="text-sm font-bold text-white">0</span><span class="text-xs text-slate-500">/84</span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-800"></div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold block">Parziali</span>
+                            <span id="statPartialCount" class="text-sm font-bold text-white">0</span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-800"></div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-rose-400 font-bold block">Saltati</span>
+                            <span id="statMissedCount" class="text-sm font-bold text-white">0</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                    <div id="progressBarFill" class="h-full bg-gradient-to-r from-rose-600 via-amber-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between items-center mt-1 text-[11px] text-slate-400">
+                    <span id="progressPercentText">0% del percorso</span>
+                    <span id="countdownText" class="text-amber-400/90 font-medium">Inizio: 4 Gen 2027</span>
+                </div>
+            </div>
+
+            <!-- Horizontal Phase Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="phaseFilterContainer">
+                <button data-phase="ALL" class="phase-btn active shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-rose-600 text-white shadow-md shadow-rose-900/30">
+                    Tutte (42)
+                </button>
+                <button data-phase="1 - Costruzione" class="phase-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    1 - Costruzione
+                </button>
+                <button data-phase="2 - Potenza" class="phase-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    2 - Potenza
+                </button>
+                <button data-phase="3 - Estate" class="phase-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    3 - Estate
+                </button>
+                <button data-phase="3 - Specifico" class="phase-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    3 - Specifico
+                </button>
+                <button data-phase="4 - Tapering" class="phase-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    4 - Tapering
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Quick Utility Toolbar -->
+    <div class="max-w-3xl w-full mx-auto px-4 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 select-none active:scale-95 transition">
+            <input type="checkbox" id="onlyTodoToggle" class="w-4 h-4 rounded accent-rose-600 bg-slate-800 border-slate-600">
+            <span>Nascondi completati</span>
+        </label>
+
+        <button onclick="jumpToNextWorkout()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+            </svg>
+            <span>Vai al prossimo da fare</span>
+        </button>
+    </div>
+
+    <!-- Main Weekly Cards Feed -->
+    <main id="weeksContainer" class="max-w-3xl w-full mx-auto px-4 py-3 space-y-4 flex-1">
+        <!-- Rendered dynamically by JS -->
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-300">
+        Salvato!
+    </div>
+
+    <!-- Modal: Install PWA Instructions -->
+    <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    Usa come App sul Telefono
+                </h3>
+                <button onclick="closeModal('installModal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Puoi installare questa scheda sulla schermata Home del tuo smartphone per aprirla a schermo intero e segnare gli allenamenti anche offline. I tuoi dati restano salvati nella memoria del telefono.
+            </p>
+            <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                    <p class="font-bold text-white mb-1"> Su iPhone (Safari):</p>
+                    <p class="text-slate-400">1. Tocca l'icona <strong class="text-slate-200">Condividi</strong> (quadrato con freccia in su) in basso.<br>2. Scorri e tocca <strong class="text-slate-200">"Aggiungi alla schermata Home"</strong>.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                    <p class="font-bold text-white mb-1">🤖 Su Android (Chrome):</p>
+                    <p class="text-slate-400">1. Tocca i <strong class="text-slate-200">3 puntini</strong> in alto a destra.<br>2. Seleziona <strong class="text-slate-200">"Aggiungi a schermata Home"</strong> o <strong class="text-slate-200">"Installa app"</strong>.</p>
+                </div>
+            </div>
+            <button onclick="closeModal('installModal')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
+                Ho capito
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Backup / Export / Reset -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Gestione & Backup Dati</h3>
+                <button onclick="closeModal('backupModal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Tutti gli stati (Fatto/In parte/Non fatto) e le tue note vengono salvati automaticamente sul dispositivo. Qui puoi esportare una copia di sicurezza o ripristinarla.
+            </p>
+            <div class="grid grid-cols-1 gap-2.5">
+                <button onclick="exportBackup()" class="w-full py-3 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Scarica Backup (.JSON)
+                </button>
+                <label class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Ripristina da File (.JSON)
+                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                </label>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+                <div id="resetConfirmBox" class="hidden bg-rose-950/50 border border-rose-800/60 p-3 rounded-2xl space-y-2.5">
+                    <p class="text-xs text-rose-200 font-medium">Sei sicuro di voler cancellare tutti i progressi e le note?</p>
+                    <div class="flex gap-2">
+                        <button onclick="confirmResetAll()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs">Sì, azzera tutto</button>
+                        <button onclick="toggleResetConfirm(false)" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs">Annulla</button>
+                    </div>
+                </div>
+                <button id="resetTriggerBtn" onclick="toggleResetConfirm(true)" class="w-full py-2.5 rounded-xl text-rose-400 hover:bg-rose-950/40 text-xs font-semibold transition">
+                    Azzera tutti i progressi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Complete 42-Week Dataset for Maratona di Venezia 2027
+        const TRAINING_PLAN = [
+            { week: "Settimana 1", phase: "1 - Costruzione", startDate: "04/01/2027", totalKm: 20, sessions: [
+                { id: "w1_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Lenta + 5 allunghi da 100m", pace: "6:30/km" },
+                { id: "w1_s2", day: "2 - Sab/Dom", km: 12, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 2", phase: "1 - Costruzione", startDate: "11/01/2027", totalKm: 22, sessions: [
+                { id: "w2_s1", day: "1 - Mar/Mer", km: 8, desc: "Ripetute: 2km risc + 6x400m (rec 1m30s) + 2km def", pace: "5:15/km" },
+                { id: "w2_s2", day: "2 - Sab/Dom", km: 14, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 3", phase: "1 - Costruzione", startDate: "18/01/2027", totalKm: 25, sessions: [
+                { id: "w3_s1", day: "1 - Mar/Mer", km: 9, desc: "Progressivo: 2km risc + 5km + 2km def", pace: "da 6:20 a 5:45/km" },
+                { id: "w3_s2", day: "2 - Sab/Dom", km: 16, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 4 (Scarico)", phase: "1 - Costruzione", startDate: "25/01/2027", totalKm: 17, isRecovery: true, sessions: [
+                { id: "w4_s1", day: "1 - Mar/Mer", km: 7, desc: "Corsa Rigenerante", pace: "6:45/km" },
+                { id: "w4_s2", day: "2 - Sab/Dom", km: 10, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 5", phase: "1 - Costruzione", startDate: "01/02/2027", totalKm: 25, sessions: [
+                { id: "w5_s1", day: "1 - Mar/Mer", km: 9, desc: "Ripetute: 2km risc + 5x800m (rec 2m) + 2km def", pace: "5:25/km" },
+                { id: "w5_s2", day: "2 - Sab/Dom", km: 16, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 6", phase: "1 - Costruzione", startDate: "08/02/2027", totalKm: 28, sessions: [
+                { id: "w6_s1", day: "1 - Mar/Mer", km: 10, desc: "Variazioni: 1km lento + 1km veloce (x5 volte)", pace: "6:30 / 5:45/km" },
+                { id: "w6_s2", day: "2 - Sab/Dom", km: 18, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 7", phase: "1 - Costruzione", startDate: "15/02/2027", totalKm: 23, sessions: [
+                { id: "w7_s1", day: "1 - Mar/Mer", km: 9, desc: "Ripetute: 2km risc + 4x1000m (rec 2m) + 2km def", pace: "5:30/km" },
+                { id: "w7_s2", day: "2 - Sab/Dom", km: 14, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 8 (Scarico)", phase: "1 - Costruzione", startDate: "22/02/2027", totalKm: 20, isRecovery: true, sessions: [
+                { id: "w8_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante", pace: "6:45/km" },
+                { id: "w8_s2", day: "2 - Sab/Dom", km: 12, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 9", phase: "1 - Costruzione", startDate: "01/03/2027", totalKm: 29, sessions: [
+                { id: "w9_s1", day: "1 - Mar/Mer", km: 11, desc: "Ripetute: 2km risc + 3x2000m (rec 2m30s) + 2km def", pace: "5:40/km" },
+                { id: "w9_s2", day: "2 - Sab/Dom", km: 18, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 10", phase: "1 - Costruzione", startDate: "08/03/2027", totalKm: 32, sessions: [
+                { id: "w10_s1", day: "1 - Mar/Mer", km: 12, desc: "Progressivo (6km + 4km + 2km)", pace: "6:30 / 6:05 / 5:45" },
+                { id: "w10_s2", day: "2 - Sab/Dom", km: 20, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 11", phase: "1 - Costruzione", startDate: "15/03/2027", totalKm: 27, sessions: [
+                { id: "w11_s1", day: "1 - Mar/Mer", km: 11, desc: "Ripetute: 2km risc + 6x1000m (rec 2m) + 2km def", pace: "5:30/km" },
+                { id: "w11_s2", day: "2 - Sab/Dom", km: 16, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 12 (Scarico)", phase: "1 - Costruzione", startDate: "22/03/2027", totalKm: 29.1, isRecovery: true, sessions: [
+                { id: "w12_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante", pace: "6:45/km" },
+                { id: "w12_s2", day: "2 - Sab/Dom", km: 21.1, desc: "Test Mezza Maratona", pace: "Ritmo libero" }
+            ]},
+            { week: "Settimana 13", phase: "2 - Potenza", startDate: "29/03/2027", totalKm: 25, sessions: [
+                { id: "w13_s1", day: "1 - Mar/Mer", km: 10, desc: "Corsa Lenta", pace: "6:35/km" },
+                { id: "w13_s2", day: "2 - Sab/Dom", km: 15, desc: "Corsa Lenta", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 14", phase: "2 - Potenza", startDate: "05/04/2027", totalKm: 32, sessions: [
+                { id: "w14_s1", day: "1 - Mar/Mer", km: 12, desc: "Ritmo Maratona: 2km risc + 8km RM + 2km def", pace: "6:10/km" },
+                { id: "w14_s2", day: "2 - Sab/Dom", km: 20, desc: "Corsa Lenta", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 15", phase: "2 - Potenza", startDate: "12/04/2027", totalKm: 33, sessions: [
+                { id: "w15_s1", day: "1 - Mar/Mer", km: 11, desc: "Ripetute: 2km risc + 4x1500m (rec 2m30s) + 2km def", pace: "5:35/km" },
+                { id: "w15_s2", day: "2 - Sab/Dom", km: 22, desc: "Corsa Lenta", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 16 (Scarico)", phase: "2 - Potenza", startDate: "19/04/2027", totalKm: 22, isRecovery: true, sessions: [
+                { id: "w16_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante", pace: "6:45/km" },
+                { id: "w16_s2", day: "2 - Sab/Dom", km: 14, desc: "Corsa Lenta", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 17", phase: "2 - Potenza", startDate: "26/04/2027", totalKm: 36, sessions: [
+                { id: "w17_s1", day: "1 - Mar/Mer", km: 12, desc: "Progressivo (8km + 4km)", pace: "6:30 / 6:00/km" },
+                { id: "w17_s2", day: "2 - Sab/Dom", km: 24, desc: "Lungo Lento", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 18", phase: "2 - Potenza", startDate: "03/05/2027", totalKm: 32, sessions: [
+                { id: "w18_s1", day: "1 - Mar/Mer", km: 14, desc: "Ripetute: 2km risc + 3x3000m (rec 3m) + 2km def", pace: "5:50/km" },
+                { id: "w18_s2", day: "2 - Sab/Dom", km: 18, desc: "Corsa Lenta", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 19", phase: "2 - Potenza", startDate: "10/05/2027", totalKm: 38, sessions: [
+                { id: "w19_s1", day: "1 - Mar/Mer", km: 14, desc: "Ritmo Maratona costante", pace: "6:10/km" },
+                { id: "w19_s2", day: "2 - Sab/Dom", km: 24, desc: "Lungo Lento", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 20 (Scarico)", phase: "2 - Potenza", startDate: "17/05/2027", totalKm: 23, isRecovery: true, sessions: [
+                { id: "w20_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante", pace: "6:45/km" },
+                { id: "w20_s2", day: "2 - Sab/Dom", km: 15, desc: "Corsa Lenta", pace: "6:35/km" }
+            ]},
+            { week: "Settimana 21", phase: "2 - Potenza", startDate: "24/05/2027", totalKm: 40, sessions: [
+                { id: "w21_s1", day: "1 - Mar/Mer", km: 15, desc: "Ripetute: 2km risc + 5x2000m (rec 2m30s) + 2km def", pace: "5:45/km" },
+                { id: "w21_s2", day: "2 - Sab/Dom", km: 25, desc: "Lungo Lento", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 22", phase: "2 - Potenza", startDate: "31/05/2027", totalKm: 32, sessions: [
+                { id: "w22_s1", day: "1 - Mar/Mer", km: 12, desc: "Fartlek: 2m veloci + 2m lenti (x6 volte)", pace: "5:30 / 6:30/km" },
+                { id: "w22_s2", day: "2 - Sab/Dom", km: 20, desc: "Corsa Lenta", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 23", phase: "2 - Potenza", startDate: "07/06/2027", totalKm: 41, sessions: [
+                { id: "w23_s1", day: "1 - Mar/Mer", km: 15, desc: "Progressivo (10km + 5km)", pace: "6:35 / 6:05/km" },
+                { id: "w23_s2", day: "2 - Sab/Dom", km: 26, desc: "Lungo Lento", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 24 (Scarico)", phase: "2 - Potenza", startDate: "14/06/2027", totalKm: 23, isRecovery: true, sessions: [
+                { id: "w24_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante", pace: "6:50/km" },
+                { id: "w24_s2", day: "2 - Sab/Dom", km: 15, desc: "Corsa Lenta", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 25", phase: "2 - Potenza", startDate: "21/06/2027", totalKm: 30, sessions: [
+                { id: "w25_s1", day: "1 - Mar/Mer", km: 12, desc: "Corsa Lenta + 6 allunghi", pace: "6:40/km" },
+                { id: "w25_s2", day: "2 - Sab/Dom", km: 18, desc: "Corsa Lenta", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 26", phase: "3 - Estate", startDate: "28/06/2027", totalKm: 29, sessions: [
+                { id: "w26_s1", day: "1 - Mar/Mer", km: 11, desc: "Corsa Lenta o Fartlek leggero (alba)", pace: "A sensazione" },
+                { id: "w26_s2", day: "2 - Sab/Dom", km: 18, desc: "Corsa Lenta alba", pace: "6:45/km" }
+            ]},
+            { week: "Settimana 27", phase: "3 - Estate", startDate: "05/07/2027", totalKm: 31, sessions: [
+                { id: "w27_s1", day: "1 - Mar/Mer", km: 11, desc: "Corsa Lenta o Fartlek leggero (alba)", pace: "A sensazione" },
+                { id: "w27_s2", day: "2 - Sab/Dom", km: 20, desc: "Corsa Lenta alba", pace: "6:45/km" }
+            ]},
+            { week: "Settimana 28 (Scarico)", phase: "3 - Estate", startDate: "12/07/2027", totalKm: 23, isRecovery: true, sessions: [
+                { id: "w28_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante alba", pace: "6:50/km" },
+                { id: "w28_s2", day: "2 - Sab/Dom", km: 15, desc: "Corsa Lenta alba", pace: "6:45/km" }
+            ]},
+            { week: "Settimana 29", phase: "3 - Estate", startDate: "19/07/2027", totalKm: 31, sessions: [
+                { id: "w29_s1", day: "1 - Mar/Mer", km: 11, desc: "Corsa Lenta o Fartlek leggero (alba)", pace: "A sensazione" },
+                { id: "w29_s2", day: "2 - Sab/Dom", km: 20, desc: "Corsa Lenta alba", pace: "6:45/km" }
+            ]},
+            { week: "Settimana 30", phase: "3 - Estate", startDate: "26/07/2027", totalKm: 33, sessions: [
+                { id: "w30_s1", day: "1 - Mar/Mer", km: 11, desc: "Corsa Lenta o Fartlek leggero (alba)", pace: "A sensazione" },
+                { id: "w30_s2", day: "2 - Sab/Dom", km: 22, desc: "Corsa Lenta alba", pace: "6:45/km" }
+            ]},
+            { week: "Settimana 31", phase: "3 - Specifico", startDate: "02/08/2027", totalKm: 34, sessions: [
+                { id: "w31_s1", day: "1 - Mar/Mer", km: 12, desc: "Corsa con tratti a Ritmo Maratona", pace: "6:15/km" },
+                { id: "w31_s2", day: "2 - Sab/Dom", km: 22, desc: "Corsa Lenta alba", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 32 (Scarico)", phase: "3 - Specifico", startDate: "09/08/2027", totalKm: 24, isRecovery: true, sessions: [
+                { id: "w32_s1", day: "1 - Mar/Mer", km: 8, desc: "Corsa Rigenerante", pace: "6:50/km" },
+                { id: "w32_s2", day: "2 - Sab/Dom", km: 16, desc: "Corsa Lenta", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 33", phase: "3 - Specifico", startDate: "16/08/2027", totalKm: 39, sessions: [
+                { id: "w33_s1", day: "1 - Mar/Mer", km: 14, desc: "Corsa con tratti a Ritmo Maratona", pace: "6:15/km" },
+                { id: "w33_s2", day: "2 - Sab/Dom", km: 25, desc: "Lungo Lento alba", pace: "6:40/km" }
+            ]},
+            { week: "Settimana 34", phase: "3 - Specifico", startDate: "23/08/2027", totalKm: 42, sessions: [
+                { id: "w34_s1", day: "1 - Mar/Mer", km: 14, desc: "Ritmo Maratona: 2km risc + 10km RM + 2km def", pace: "6:10/km" },
+                { id: "w34_s2", day: "2 - Sab/Dom", km: 28, desc: "Lunghissimo qualificato (22km + 6km)", pace: "6:35 / 6:10/km" }
+            ]},
+            { week: "Settimana 35", phase: "3 - Specifico", startDate: "30/08/2027", totalKm: 33, sessions: [
+                { id: "w35_s1", day: "1 - Mar/Mer", km: 13, desc: "Ripetute: 2km risc + 4x2000m (rec 2m30s) + 2km def", pace: "5:45/km" },
+                { id: "w35_s2", day: "2 - Sab/Dom", km: 20, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 36", phase: "3 - Specifico", startDate: "06/09/2027", totalKm: 45, sessions: [
+                { id: "w36_s1", day: "1 - Mar/Mer", km: 15, desc: "Ritmo Maratona costante", pace: "6:10/km" },
+                { id: "w36_s2", day: "2 - Sab/Dom", km: 30, desc: "Lunghissimo qualificato (24km + 6km)", pace: "6:35 / 6:10/km" }
+            ]},
+            { week: "Settimana 37 (Scarico)", phase: "3 - Specifico", startDate: "13/09/2027", totalKm: 26, isRecovery: true, sessions: [
+                { id: "w37_s1", day: "1 - Mar/Mer", km: 10, desc: "Corsa Rigenerante", pace: "6:45/km" },
+                { id: "w37_s2", day: "2 - Sab/Dom", km: 16, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 38", phase: "3 - Specifico", startDate: "20/09/2027", totalKm: 49, sessions: [
+                { id: "w38_s1", day: "1 - Mar/Mer", km: 17, desc: "Ripetute: 2km risc + 3x4000m (rec 3m) + 2km def", pace: "5:55/km" },
+                { id: "w38_s2", day: "2 - Sab/Dom", km: 32, desc: "Lunghissimo qualificato (25km + 7km)", pace: "6:35 / 6:10/km" }
+            ]},
+            { week: "Settimana 39", phase: "3 - Specifico", startDate: "27/09/2027", totalKm: 36, sessions: [
+                { id: "w39_s1", day: "1 - Mar/Mer", km: 14, desc: "Progressivo (9km + 5km)", pace: "6:30 / 6:05/km" },
+                { id: "w39_s2", day: "2 - Sab/Dom", km: 22, desc: "Corsa Lenta", pace: "6:30/km" }
+            ]},
+            { week: "Settimana 40", phase: "4 - Tapering", startDate: "04/10/2027", totalKm: 46, sessions: [
+                { id: "w40_s1", day: "1 - Mar/Mer", km: 12, desc: "Ritmo Maratona costante", pace: "6:10/km" },
+                { id: "w40_s2", day: "2 - Sab/Dom", km: 34, desc: "Ultimo Lunghissimo (28km + 6km)", pace: "6:35 / 6:10/km" }
+            ]},
+            { week: "Settimana 41", phase: "4 - Tapering", startDate: "11/10/2027", totalKm: 29, sessions: [
+                { id: "w41_s1", day: "1 - Mar/Mer", km: 11, desc: "Ripetute: 2km risc + 3x2000m (rec 2m30s) + 2km def", pace: "5:50/km" },
+                { id: "w41_s2", day: "2 - Sab/Dom", km: 18, desc: "Lungo di rifinitura (12km + 6km)", pace: "6:30 / 6:10/km" }
+            ]},
+            { week: "Settimana 42 (Gara)", phase: "4 - Tapering", startDate: "18/10/2027", totalKm: 50.195, isRaceWeek: true, sessions: [
+                { id: "w42_s1", day: "1 - Martedì", km: 8, desc: "Corsa Lenta + 4 allunghi leggeri", pace: "6:30/km" },
+                { id: "w42_s2", day: "GARA (Dom)", km: 42.195, desc: "MARATONA DI VENEZIA", pace: "6:10-6:20/km", isRace: true }
+            ]}
+        ];
+
+        // State Management
+        const STORAGE_KEY = 'venezia_2027_tracker_v1';
+        let userProgress = {}; // { sessionId: { status: 'FATTO'|'IN PARTE'|'NON FATTO'|'', note: '' } }
+        let currentPhaseFilter = 'ALL';
+        let hideCompleted = false;
+
+        // Initialize App
+        function init() {
+            loadProgress();
+            setupEventListeners();
+            updateStats();
+            renderWeeks();
+        }
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    userProgress = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Errore lettura localStorage:", e);
+                userProgress = {};
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+            } catch (e) {
+                console.error("Errore salvataggio localStorage:", e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 1800);
+        }
+
+        function setupEventListeners() {
+            // Phase filter buttons
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.phase-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-rose-600', 'text-white', 'shadow-md', 'shadow-rose-900/30');
+                        b.classList.add('bg-slate-800', 'text-slate-300');
+                    });
+                    btn.classList.add('active', 'bg-rose-600', 'text-white', 'shadow-md', 'shadow-rose-900/30');
+                    btn.classList.remove('bg-slate-800', 'text-slate-300');
+                    currentPhaseFilter = btn.getAttribute('data-phase');
+                    renderWeeks();
+                });
+            });
+
+            // Hide completed toggle
+            document.getElementById('onlyTodoToggle').addEventListener('change', (e) => {
+                hideCompleted = e.target.checked;
+                renderWeeks();
+            });
+        }
+
+        // Update Top Dashboard Stats
+        function updateStats() {
+            let totalPlannedKm = 0;
+            let completedKm = 0;
+            let doneCount = 0;
+            let partialCount = 0;
+            let missedCount = 0;
+
+            TRAINING_PLAN.forEach(w => {
+                w.sessions.forEach(s => {
+                    totalPlannedKm += s.km;
+                    const entry = userProgress[s.id];
+                    if (entry && entry.status) {
+                        if (entry.status === 'FATTO') {
+                            completedKm += s.km;
+                            doneCount++;
+                        } else if (entry.status === 'IN PARTE') {
+                            completedKm += (s.km * 0.5); // 50% credit for partial
+                            partialCount++;
+                        } else if (entry.status === 'NON FATTO') {
+                            missedCount++;
+                        }
+                    }
+                });
+            });
+
+            const pct = totalPlannedKm > 0 ? Math.min(100, (completedKm / totalPlannedKm) * 100) : 0;
+
+            document.getElementById('statKmDone').textContent = Number.isInteger(completedKm) ? completedKm : completedKm.toFixed(1);
+            document.getElementById('statKmTotal').textContent = totalPlannedKm.toFixed(1);
+            document.getElementById('statDoneCount').textContent = doneCount;
+            document.getElementById('statPartialCount').textContent = partialCount;
+            document.getElementById('statMissedCount').textContent = missedCount;
+
+            document.getElementById('progressBarFill').style.width = `${pct.toFixed(1)}%`;
+            document.getElementById('progressPercentText').textContent = `${pct.toFixed(1)}% del percorso completato`;
+        }
+
+        // Set Session Status
+        function setSessionStatus(sessionId, newStatus) {
+            if (!userProgress[sessionId]) {
+                userProgress[sessionId] = { status: '', note: '' };
+            }
+            // Toggle off if clicking the already active status
+            if (userProgress[sessionId].status === newStatus) {
+                userProgress[sessionId].status = '';
+                showToast('Stato rimosso');
+            } else {
+                userProgress[sessionId].status = newStatus;
+                showToast(`Segnato: ${newStatus}`);
+            }
+            saveProgress();
+            updateStats();
+            renderWeeks();
+        }
+
+        // Save Session Note
+        function updateSessionNote(sessionId, noteText) {
+            if (!userProgress[sessionId]) {
+                userProgress[sessionId] = { status: '', note: '' };
+            }
+            userProgress[sessionId].note = noteText;
+            saveProgress();
+        }
+
+        // Phase badge styling helper
+        function getPhaseBadgeStyle(phase) {
+            if (phase.includes('1')) return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+            if (phase.includes('2')) return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+            if (phase.includes('Estate')) return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            if (phase.includes('Specifico')) return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+            return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        }
+
+        // Render Weekly Cards
+        function renderWeeks() {
+            const container = document.getElementById('weeksContainer');
+            container.innerHTML = '';
+
+            let visibleCardsCount = 0;
+
+            TRAINING_PLAN.forEach((weekObj) => {
+                // Phase filter
+                if (currentPhaseFilter !== 'ALL' && weekObj.phase !== currentPhaseFilter) {
+                    return;
+                }
+
+                // Hide completed filter
+                if (hideCompleted) {
+                    const allDone = weekObj.sessions.every(s => userProgress[s.id]?.status === 'FATTO');
+                    if (allDone) return;
+                }
+
+                visibleCardsCount++;
+
+                const card = document.createElement('article');
+                const isRaceWeek = weekObj.isRaceWeek;
+                card.className = `rounded-3xl border transition-all overflow-hidden ${
+                    isRaceWeek
+                        ? 'bg-gradient-to-b from-rose-950/60 to-slate-900 border-amber-500/50 shadow-lg shadow-rose-950/30'
+                        : 'bg-slate-900/90 border-slate-800/90 shadow-md'
+                }`;
+
+                // Week Header
+                const headerHtml = `
+                    <div class="px-4 py-3 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="text-sm sm:text-base font-extrabold text-white">${weekObj.week}</h2>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg border ${getPhaseBadgeStyle(weekObj.phase)}">
+                                    ${weekObj.phase}
+                                </span>
+                                ${weekObj.isRecovery ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-teal-500/15 text-teal-300 border border-teal-500/30">Scarico</span>' : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Lun <span class="text-slate-300 font-medium">${weekObj.startDate}</span></p>
+                        </div>
+                        <div class="text-right shrink-0 bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 block leading-none">Totale</span>
+                            <span class="text-sm font-extrabold text-amber-400">${weekObj.totalKm} km</span>
+                        </div>
+                    </div>
+                `;
+
+                // Sessions Rows
+                const sessionsHtml = weekObj.sessions.map((session, idx) => {
+                    const state = userProgress[session.id] || { status: '', note: '' };
+                    const status = state.status;
+                    const note = state.note || '';
+
+                    // Row background tint based on status
+                    let rowBg = '';
+                    if (status === 'FATTO') rowBg = 'bg-emerald-950/20';
+                    else if (status === 'IN PARTE') rowBg = 'bg-amber-950/20';
+                    else if (status === 'NON FATTO') rowBg = 'bg-rose-950/20';
+
+                    const borderTop = idx > 0 ? 'border-t border-slate-800/80' : '';
+
+                    return `
+                        <div id="session_${session.id}" class="p-4 ${borderTop} ${rowBg} transition-colors">
+                            <!-- Top Meta Line: Seduta Badge + Km + Pace -->
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${
+                                    session.isRace
+                                        ? 'bg-amber-500 text-slate-950'
+                                        : 'bg-slate-800 text-slate-200 border border-slate-700/70'
+                                }">
+                                    ${session.day}
+                                </span>
+
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800">
+                                        ⏱ ${session.pace}
+                                    </span>
+                                    <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                        ${session.km} km
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Workout Description -->
+                            <p class="text-sm sm:text-[15px] font-semibold leading-snug mb-3 ${
+                                status === 'FATTO' ? 'text-slate-300' : 'text-white'
+                            }">
+                                ${session.desc}
+                            </p>
+
+                            <!-- 3-State Status Selector (FATTO / IN PARTE / NON FATTO) -->
+                            <div class="grid grid-cols-3 gap-2 mb-2.5">
+                                <button type="button" onclick="setSessionStatus('${session.id}', 'FATTO')"
+                                    class="py-2 px-2 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center justify-center gap-1 ${
+                                        status === 'FATTO'
+                                            ? 'bg-emerald-600 text-white border-emerald-400 shadow-md shadow-emerald-950'
+                                            : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:border-emerald-700/60 hover:text-emerald-300'
+                                    }">
+                                    <span>✓</span> FATTO
+                                </button>
+
+                                <button type="button" onclick="setSessionStatus('${session.id}', 'IN PARTE')"
+                                    class="py-2 px-2 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center justify-center gap-1 ${
+                                        status === 'IN PARTE'
+                                            ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md shadow-amber-950'
+                                            : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:border-amber-700/60 hover:text-amber-300'
+                                    }">
+                                    <span>◐</span> IN PARTE
+                                </button>
+
+                                <button type="button" onclick="setSessionStatus('${session.id}', 'NON FATTO')"
+                                    class="py-2 px-2 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center justify-center gap-1 ${
+                                        status === 'NON FATTO'
+                                            ? 'bg-rose-600 text-white border-rose-400 shadow-md shadow-rose-950'
+                                            : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:border-rose-700/60 hover:text-rose-300'
+                                    }">
+                                    <span>✕</span> NON FATTO
+                                </button>
+                            </div>
+
+                            <!-- Personal Note Input -->
+                            <div class="relative">
+                                <input type="text"
+                                    value="${escapeHtml(note)}"
+                                    placeholder="Aggiungi nota (es. FC media, sensazioni, padel/pesi)..."
+                                    onchange="updateSessionNote('${session.id}', this.value); showToast('Nota salvata')"
+                                    class="w-full bg-slate-950/80 text-xs text-slate-200 placeholder-slate-500 px-3 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500/60 transition"
+                                >
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = headerHtml + sessionsHtml;
+                container.appendChild(card);
+            });
+
+            if (visibleCardsCount === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-slate-900/50 rounded-3xl border border-slate-800">
+                        <p class="text-base font-bold text-white mb-1">Nessun allenamento da mostrare</p>
+                        <p class="text-xs text-slate-400">Hai completato tutte le sedute in questa fase o prova a cambiare filtro.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Scroll smoothly to first uncompleted workout
+        function jumpToNextWorkout() {
+            // Reset phase filter to ALL if needed so the target exists
+            if (currentPhaseFilter !== 'ALL') {
+                document.querySelector('.phase-btn[data-phase="ALL"]').click();
+            }
+
+            let targetId = null;
+            for (const w of TRAINING_PLAN) {
+                for (const s of w.sessions) {
+                    const st = userProgress[s.id]?.status;
+                    if (!st || st === '') {
+                        targetId = `session_${s.id}`;
+                        break;
+                    }
+                }
+                if (targetId) break;
+            }
+
+            if (targetId) {
+                const el = document.getElementById(targetId);
+                if (el) {
+                    const headerOffset = 195;
+                    const elementPosition = el.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                    window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+                    el.classList.add('ring-2', 'ring-amber-400');
+                    setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400'), 1600);
+                }
+            } else {
+                showToast('Hai completato tutto il piano!');
+            }
+        }
+
+        // Modal Controls
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (id === 'backupModal') toggleResetConfirm(false);
+        }
+
+        function toggleResetConfirm(show) {
+            document.getElementById('resetConfirmBox').classList.toggle('hidden', !show);
+            document.getElementById('resetTriggerBtn').classList.toggle('hidden', show);
+        }
+
+        function confirmResetAll() {
+            userProgress = {};
+            saveProgress();
+            updateStats();
+            renderWeeks();
+            closeModal('backupModal');
+            showToast('Tutti i progressi sono stati azzerati');
+        }
+
+        // Export JSON Backup
+        function exportBackup() {
+            const dataStr = JSON.stringify(userProgress, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `venezia_2027_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup scaricato!');
+        }
+
+        // Import JSON Backup
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (typeof parsed === 'object' && parsed !== null) {
+                        userProgress = parsed;
+                        saveProgress();
+                        updateStats();
+                        renderWeeks();
+                        closeModal('backupModal');
+                        showToast('Backup ripristinato con successo!');
+                    }
+                } catch (err) {
+                    showToast('File di backup non valido');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
